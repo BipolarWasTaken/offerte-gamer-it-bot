@@ -1,0 +1,39 @@
+name: Genera pin Pinterest
+
+on:
+  workflow_dispatch:
+    inputs:
+      n:
+        description: "numero di pin da generare"
+        default: "12"
+      hours:
+        description: "offerte inviate nelle ultime N ore"
+        default: "36"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pins
+  cancel-in-progress: false
+
+jobs:
+  pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Genera
+        run: python pincard.py gen "${{ github.event.inputs.n }}" "${{ github.event.inputs.hours }}"
+      - name: Commit
+        run: |
+          git config user.name "pins-bot"
+          git config user.email "pins-bot@users.noreply.github.com"
+          git add pins pins-bulk-v5.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "pin v5 generati"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
