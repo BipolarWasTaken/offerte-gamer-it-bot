@@ -193,7 +193,7 @@ def gen(n=12, hours=36):
         name = f"pins/v5-{r['asin']}.jpg"
         open(name, "wb").write(data)
         slot = slots[made % len(slots)]
-        day = base + datetime.timedelta(days=1 + made // len(slots))
+        day = base + datetime.timedelta(days=made // len(slots))
         pin_title = f"{title} a {card.fmt(p)}€ (-{pct}%) | Offerta Amazon"[:100]
         kw = ", ".join([title.split(",")[0].lower()[:40], "offerte amazon", "black friday 2026", "cyber monday", "sconti"])
         w.writerow([pin_title, f"https://raw.githubusercontent.com/BipolarWasTaken/offerte-gamer-it-bot/main/{name}",
