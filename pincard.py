@@ -230,7 +230,7 @@ def reprice(csv_in="pins-reprice.csv", csv_out="pins-bulk-v5b.csv", slot_spec="2
         p, o = num(x["price"]), num(x["old_price"])
         pct = round((1 - p / o) * 100)
         log = []
-        photo = card.product_image(r["asin"], r["img"], log)
+        photo = card.product_image(r["asin"], x.get("img") or r["img"], log)
         if photo is None:
             print("senza foto, salto", r["asin"], log[-1:]); continue
         title = clean_title(r["title"])
