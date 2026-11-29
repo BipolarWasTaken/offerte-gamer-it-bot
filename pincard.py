@@ -176,8 +176,13 @@ def gen(n=12, hours=36):
     w = csv.writer(f)
     if new_file:
         w.writerow(["Title", "Media URL", "Pinterest board", "Description", "Link", "Publish date", "Keywords"])
-    base = now.replace(hour=0, minute=0, second=0, microsecond=0) + datetime.timedelta(days=0)
-    slots = [8, 9, 10, 11, 12, 13, 15, 17, 18, 19, 20, 21, 22]
+    slots = []
+    d0 = now.replace(minute=0, second=0, microsecond=0)
+    for dd in range(0, 3):
+        for h in [8, 9, 10, 11, 12, 13, 15, 17, 18, 19, 20, 21, 22]:
+            t = (d0 + datetime.timedelta(days=dd)).replace(hour=h)
+            if t > now + datetime.timedelta(minutes=90):
+                slots.append(t)
     made = 0
     for _, r, p, o, pct in cand:
         if made >= n:
@@ -192,13 +197,12 @@ def gen(n=12, hours=36):
         data = make_pin(title, p, o, photo, date_txt)
         name = f"pins/v5-{r['asin']}.jpg"
         open(name, "wb").write(data)
-        slot = slots[made % len(slots)]
-        day = base + datetime.timedelta(days=made // len(slots))
+        when = slots[made]
         pin_title = f"{title} a {card.fmt(p)}€ (-{pct}%) | Offerta Amazon"[:100]
         kw = ", ".join([title.split(",")[0].lower()[:40], "offerte amazon", "black friday 2026", "cyber monday", "sconti"])
         w.writerow([pin_title, f"https://raw.githubusercontent.com/BipolarWasTaken/offerte-gamer-it-bot/main/{name}",
                     BOARDS.get(r["category"], "Offerte PC e tecnologia"), desc(title, p, o, pct, date_txt)[:495], LINK,
-                    day.replace(hour=slot, minute=0).strftime("%Y-%m-%dT%H:%M:%S"), kw])
+                    when.strftime("%Y-%m-%dT%H:%M:%S"), kw])
         made += 1
         print("pin", r["asin"], title[:40], p, o, pct)
     f.close()
