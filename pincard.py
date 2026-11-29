@@ -201,7 +201,7 @@ def gen(n=12, hours=36):
         pin_title = f"{title} a {card.fmt(p)}€ (-{pct}%) | Offerta Amazon"[:100]
         kw = ", ".join([title.split(",")[0].lower()[:40], "offerte amazon", "black friday 2026", "cyber monday", "sconti"])
         w.writerow([pin_title, f"https://raw.githubusercontent.com/BipolarWasTaken/offerte-gamer-it-bot/main/{name}",
-                    BOARDS.get(r["category"], "Offerte PC e tecnologia"), desc(title, p, o, pct, date_txt)[:495], LINK,
+                    BOARDS.get(r["category"], "Offerte PC e tecnologia"), desc(title, p, o, pct, date_txt)[:495], LINK + "?pin=" + r["asin"],
                     when.strftime("%Y-%m-%dT%H:%M:%S"), kw])
         made += 1
         print("pin", r["asin"], title[:40], p, o, pct)
@@ -240,7 +240,7 @@ def reprice(csv_in="pins-reprice.csv", csv_out="pins-bulk-v5b.csv", slot_spec="2
         pin_title = f"{title} a {card.fmt(p)}\u20ac (-{pct}%) | Offerta Amazon"[:100]
         kw = ", ".join([title.split(",")[0].lower()[:40], "offerte amazon", "black friday 2026", "cyber monday", "sconti"])
         w.writerow([pin_title, f"https://raw.githubusercontent.com/BipolarWasTaken/offerte-gamer-it-bot/main/{name}",
-                    BOARDS.get(r["category"], "Offerte PC e tecnologia"), desc(title, p, o, pct, date_txt)[:495], LINK,
+                    BOARDS.get(r["category"], "Offerte PC e tecnologia"), desc(title, p, o, pct, date_txt)[:495], LINK + "?pin=" + r["asin"],
                     slots[made].strftime("%Y-%m-%dT%H:%M:%S"), kw])
         made += 1
         print("pin", r["asin"], title[:40], p, o, pct)
