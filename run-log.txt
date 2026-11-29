@@ -52,3 +52,4 @@
 
 29/11 00:55 - Pin Pinterest v5 (pincard.py, workflow pins.yml): 15 pin caricati via CSV (Crea Pin in blocco, Impostazioni > Importa contenuti), creazione ~2h. Da fare: verifica + eliminare 20 pin vecchi (reminder 02:56 Roma).
 29/11 02:25 - Pinterest: analisi 7gg = 1.013 impression, 4 interazioni, 0 clic in uscita, 0 salvataggi; pin vecchi 6-16 impression ciascuno, solo Logitech MX Master 3S e Dyson Supersonic con 1 interazione. Cancellati 68 pin pubblicati a zero interazioni (tenuti 3: Dyson Supersonic, 2x Logitech MX Master 3S). Restano 21 pin programmati vecchio design: da eliminare dopo verifica dei 15 v5 (reminder 02:56).
+29/11 02:57 - Verifica pin v5 non fatta: Chrome (Mac) non raggiungibile. Riprogrammata per le 07:00 Roma.
