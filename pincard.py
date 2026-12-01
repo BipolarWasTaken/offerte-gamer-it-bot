@@ -68,7 +68,7 @@ def make_pin(title, price, old, photo, date_txt):
     # fascia brand
     d.rectangle([0, 0, W, 104], fill=YEL)
     d.text((48, 52), "OFFERTE GAMER IT", font=F(POP, 46), fill=BLK, anchor="lm")
-    tag = "BLACK FRIDAY"
+    tag = "OFFERTE DI NATALE"
     d.text((W - 48, 52), tag, font=F(POP, 40), fill=BLK, anchor="rm")
     # card bianca con foto
     cx0, cy0, cx1, cy1 = 70, 140, W - 70, 905
