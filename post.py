@@ -35,9 +35,9 @@ HASHTAGS = {
     "bellezza": "#Bellezza #Cura", "giocattoli": "#LEGO #Giocattoli", "tablet": "#Tablet #Tech",
     "cucina": "#Cucina #Casa", "utensili": "#Bricolage #FaiDaTe", "fai da te": "#Bricolage #FaiDaTe",
 }
-BASE_TAGS = "#BlackFriday #OfferteAmazon #Sconti"
+BASE_TAGS = "#OfferteAmazon #Sconti #Natale"
 HOOK_DEFAULT = "Sconto attivo adesso su Amazon: il prezzo aggiornato lo vedi nella pagina del prodotto."
-DEAL_DEFAULT = "OFFERTA BLACK FRIDAY"
+DEAL_DEFAULT = "OFFERTA AMAZON"
 
 
 def link(r):

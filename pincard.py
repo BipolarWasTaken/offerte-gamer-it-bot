@@ -133,7 +133,7 @@ def desc(title, price, old, pct, date_txt, hashtags=""):
     s = f"{title} a {pr}"
     if old and pct:
         s += f" invece di {card.fmt(old)}€ (-{pct}%)"
-    s += f" su Amazon.it. Prezzo del {date_txt}, può cambiare durante il giorno. Ogni giorno nuove offerte Black Friday e Cyber Monday, gratis sul canale Telegram: t.me/OfferteGamerIT. Link affiliato Amazon."
+    s += f" su Amazon.it. Prezzo del {date_txt}, può cambiare durante il giorno. Ogni giorno nuove offerte Amazon e idee regalo di Natale, gratis sul canale Telegram: t.me/OfferteGamerIT. Link affiliato Amazon."
     return s
 
 

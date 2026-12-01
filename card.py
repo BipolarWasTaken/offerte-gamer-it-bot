@@ -73,7 +73,7 @@ def make_card(title, price=None, old=None, pct=None, photo=None, deal=""):
     # fascia alta gialla con brand
     d.rectangle([0, 0, W, 96], fill=(255, 214, 10))
     d.text((40, 22), "OFFERTE GAMER IT", font=F(POP, 44), fill=(17, 17, 17))
-    tag = deal.upper() if deal else "BLACK FRIDAY"
+    tag = deal.upper() if deal else "OFFERTE DI NATALE"
     tw = d.textlength(tag, font=F(POP, 34))
     d.text((W - 40 - tw, 30), tag, font=F(POP, 34), fill=(17, 17, 17))
     # area foto
