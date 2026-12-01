@@ -199,7 +199,7 @@ def gen(n=12, hours=36):
         open(name, "wb").write(data)
         when = slots[made]
         pin_title = f"{title} a {card.fmt(p)}€ (-{pct}%) | Offerta Amazon"[:100]
-        kw = ", ".join([title.split(",")[0].lower()[:40], "offerte amazon", "black friday 2026", "cyber monday", "sconti"])
+        kw = ", ".join([title.split(",")[0].lower()[:40], "offerte amazon", "offerte natale 2026", "idee regalo", "sconti"])
         w.writerow([pin_title, f"https://raw.githubusercontent.com/BipolarWasTaken/offerte-gamer-it-bot/main/{name}",
                     BOARDS.get(r["category"], "Offerte PC e tecnologia"), desc(title, p, o, pct, date_txt)[:495], LINK + "?pin=" + r["asin"],
                     when.strftime("%Y-%m-%dT%H:%M:%S"), kw])
@@ -209,7 +209,7 @@ def gen(n=12, hours=36):
     print("creati", made)
 
 
-def reprice(csv_in="pins-reprice.csv", csv_out="pins-bulk-v5b.csv", slot_spec="2026-11-30T07,2026-11-30T14,2026-11-30T16,2026-11-30T17,2026-11-30T18,2026-11-30T19,2026-11-30T20,2026-11-30T21,2026-11-30T22"):
+def reprice(csv_in="pins-reprice.csv", csv_out="pins-bulk-v6.csv", slot_spec=",".join("2026-12-02T%02d"%h for h in range(8,21))):
     """Rifa col design v5 pin di prodotti gia' presenti in coda con prezzi riletti a mano su Amazon (colonne asin,price,old_price)."""
     rows = list(csv.DictReader(open("queue.csv", encoding="utf-8", newline="")))
     by = {}
@@ -238,7 +238,7 @@ def reprice(csv_in="pins-reprice.csv", csv_out="pins-bulk-v5b.csv", slot_spec="2
         name = f"pins/v5-{r['asin']}.jpg"
         open(name, "wb").write(make_pin(title, p, o, photo, date_txt))
         pin_title = f"{title} a {card.fmt(p)}\u20ac (-{pct}%) | Offerta Amazon"[:100]
-        kw = ", ".join([title.split(",")[0].lower()[:40], "offerte amazon", "black friday 2026", "cyber monday", "sconti"])
+        kw = ", ".join([title.split(",")[0].lower()[:40], "offerte amazon", "offerte natale 2026", "idee regalo", "sconti"])
         w.writerow([pin_title, f"https://raw.githubusercontent.com/BipolarWasTaken/offerte-gamer-it-bot/main/{name}",
                     BOARDS.get(r["category"], "Offerte PC e tecnologia"), desc(title, p, o, pct, date_txt)[:495], LINK + "?pin=" + r["asin"],
                     slots[made].strftime("%Y-%m-%dT%H:%M:%S"), kw])
