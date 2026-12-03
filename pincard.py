@@ -209,7 +209,7 @@ def gen(n=12, hours=36):
     print("creati", made)
 
 
-def reprice(csv_in="pins-reprice.csv", csv_out="pins-bulk-v6.csv", slot_spec=",".join("2026-12-03T%02d"%h for h in range(8,21))):
+def reprice(csv_in="pins-reprice.csv", csv_out="pins-bulk-v6.csv", slot_spec=",".join("2026-12-04T%02d"%h for h in range(8,21))):
     """Rifa col design v5 pin di prodotti gia' presenti in coda con prezzi riletti a mano su Amazon (colonne asin,price,old_price)."""
     rows = list(csv.DictReader(open("queue.csv", encoding="utf-8", newline="")))
     by = {}
