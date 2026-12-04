@@ -13,6 +13,7 @@ W, H = 1200, 1800
 ANTON, POP = "fonts/Anton-Regular.ttf", "fonts/Poppins-Bold.ttf"
 YEL, RED, WHT, BLK, GRY = (255, 214, 10), (230, 57, 70), (255, 255, 255), (17, 17, 17), (165, 165, 165)
 LINK = "https://t.me/OfferteGamerIT"
+SITE_LINK = "https://offertegamerit.netlify.app/offerte/?pin="
 CSV_OUT = "pins-bulk-v5.csv"
 BOARDS = {
     "giochi": "Giochi PS5 e Xbox in offerta", "console": "Giochi PS5 e Xbox in offerta",
@@ -133,7 +134,7 @@ def desc(title, price, old, pct, date_txt, hashtags=""):
     s = f"{title} a {pr}"
     if old and pct:
         s += f" invece di {card.fmt(old)}€ (-{pct}%)"
-    s += f" su Amazon.it. Prezzo del {date_txt}, può cambiare durante il giorno. Ogni giorno nuove offerte Amazon e idee regalo di Natale, gratis sul canale Telegram: t.me/OfferteGamerIT. Link affiliato Amazon."
+    s += f" su Amazon.it. Prezzo del {date_txt}, può cambiare durante il giorno. Tutte le offerte e le guide regali di Natale su offertegamerit.netlify.app, ogni giorno nuove offerte gratis sul canale Telegram: t.me/OfferteGamerIT. Link affiliato Amazon."
     return s
 
 
@@ -209,7 +210,7 @@ def gen(n=12, hours=36):
     print("creati", made)
 
 
-def reprice(csv_in="pins-reprice.csv", csv_out="pins-bulk-v6.csv", slot_spec=",".join("2026-12-04T%02d"%h for h in range(8,21))):
+def reprice(csv_in="pins-reprice.csv", csv_out="pins-bulk-v6.csv", slot_spec=",".join("2026-12-05T%02d"%h for h in range(8,21))):
     """Rifa col design v5 pin di prodotti gia' presenti in coda con prezzi riletti a mano su Amazon (colonne asin,price,old_price)."""
     rows = list(csv.DictReader(open("queue.csv", encoding="utf-8", newline="")))
     by = {}
@@ -240,7 +241,7 @@ def reprice(csv_in="pins-reprice.csv", csv_out="pins-bulk-v6.csv", slot_spec=","
         pin_title = f"{title} a {card.fmt(p)}\u20ac (-{pct}%) | Offerta Amazon"[:100]
         kw = ", ".join([title.split(",")[0].lower()[:40], "offerte amazon", "offerte natale 2026", "idee regalo", "sconti"])
         w.writerow([pin_title, f"https://raw.githubusercontent.com/BipolarWasTaken/offerte-gamer-it-bot/main/{name}",
-                    BOARDS.get(r["category"], "Offerte PC e tecnologia"), desc(title, p, o, pct, date_txt)[:495], LINK + "?pin=" + r["asin"],
+                    BOARDS.get(r["category"], "Offerte PC e tecnologia"), desc(title, p, o, pct, date_txt)[:495], SITE_LINK + r["asin"],
                     slots[made].strftime("%Y-%m-%dT%H:%M:%S"), kw])
         made += 1
         print("pin", r["asin"], title[:40], p, o, pct)
