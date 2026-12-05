@@ -1,0 +1,10 @@
+name: Test verifica prezzi
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python verify.py B07MTXLFXV B07W6JNK1Z B08KV5Z251 B0DQ5X2D8H B0FV3R4JZX B0B8HY28B3 B0DY1P7DMT B0BHDMHHM9 B0GS64JBHY B0H262LDPL B003STDR1E B0C6TJMJ7Y B0DPL3CXZ4 B0C9CJKCH3 B0DJFJFFKG B0DHNR2V4T
