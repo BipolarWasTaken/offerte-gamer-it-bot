@@ -1,0 +1,16 @@
+name: Test Amazon da runner
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for a in B07MTXLFXV B0B8HY28B3; do
+            curl -s -m 30 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36" -H "Accept-Language: it-IT,it;q=0.9" "https://www.amazon.it/dp/$a" -o p.html -w "$a http=%{http_code} size=%{size_download}\n"
+            grep -o 'id="productTitle"[^<]*<' p.html | head -1 | cut -c1-80 || true
+            grep -o '"priceAmount":[0-9.]*' p.html | head -2 || true
+            grep -ci "captcha\|robot check" p.html || true
+          done
+          curl -s -m 30 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131 Safari/537.36" -H "Accept-Language: it-IT" "https://www.amazon.it/s?k=cuffie+gaming&rh=p_6%3AA11IL2PNWYJU7H" -o s.html -w "search http=%{http_code} size=%{size_download}\n"
+          grep -c 'data-component-type="s-search-result"' s.html || true
+          grep -ci "captcha" s.html || true
