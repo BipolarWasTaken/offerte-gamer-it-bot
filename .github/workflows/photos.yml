@@ -1,0 +1,36 @@
+name: Scarica foto prodotto
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: photos
+  cancel-in-progress: false
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica
+        run: |
+          mkdir -p photos
+          tail -n +2 photos-ids.csv | while IFS=, read -r asin id; do
+            id=$(echo "$id" | tr -d '\r')
+            for size in SL1000 SL500; do
+              if curl -sSf -m 30 -A "Mozilla/5.0" -o "photos/$asin.jpg" "https://m.media-amazon.com/images/I/${id}._AC_${size}_.jpg"; then echo "ok $asin $size"; break; else rm -f "photos/$asin.jpg"; fi
+            done
+            [ -f "photos/$asin.jpg" ] || echo "KO $asin"
+          done
+      - name: Commit
+        run: |
+          git config user.name "photos-bot"
+          git config user.email "photos-bot@users.noreply.github.com"
+          git add photos
+          git diff --cached --quiet && exit 0
+          git commit -m "foto prodotto per slide TikTok"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
