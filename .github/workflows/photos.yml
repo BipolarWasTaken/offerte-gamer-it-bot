@@ -24,6 +24,12 @@ jobs:
             for size in SL1000 SL500; do
               if curl -sSf -m 30 -A "Mozilla/5.0" -o "photos/$asin.jpg" "https://m.media-amazon.com/images/I/${id}._AC_${size}_.jpg"; then echo "ok $asin $size"; break; else rm -f "photos/$asin.jpg"; fi
             done
+            if [ ! -f "photos/$asin.jpg" ]; then
+              # fallback senza id foto: endpoint per ASIN (accettato solo se il file e' una vera foto, > 8 KB)
+              for suffix in "_SL1000_" "_SL500_"; do
+                if curl -sSf -m 30 -A "Mozilla/5.0" -o "photos/$asin.jpg" "https://m.media-amazon.com/images/P/${asin}.01.${suffix}.jpg" && [ "$(stat -c%s "photos/$asin.jpg")" -gt 8000 ]; then echo "ok-asin $asin $suffix"; break; else rm -f "photos/$asin.jpg"; fi
+              done
+            fi
             [ -f "photos/$asin.jpg" ] || echo "KO $asin"
           done
       - name: Commit
