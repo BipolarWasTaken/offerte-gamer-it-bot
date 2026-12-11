@@ -6,7 +6,7 @@ Uso:
   python post.py loop 58    resta attivo ~58 minuti, controlla la coda ogni minuto (git pull a ogni giro)
   python post.py check      verifica bot e canale
 """
-import csv, os, sys, json, time, html, subprocess, urllib.parse, urllib.request
+import csv, os, sys, json, time, html, re, subprocess, tempfile, urllib.parse, urllib.request
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -153,74 +153,106 @@ def git(*args):
 
 
 def load():
-    with open("queue.csv", newline="", encoding="utf-8") as f:
+    with open("queue.csv", newline="", encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
 
 
 def save(rows):
-    with open("queue.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
-        w.writeheader()
-        for r in rows:
-            w.writerow({k: r.get(k, "") or "" for k in FIELDS})
+    fields = list(dict.fromkeys(FIELDS + [k for row in rows for k in row if isinstance(k, str)]))
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", dir=".", newline="", encoding="utf-8", delete=False) as f:
+            temp = f.name
+            w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(rows)
+        os.replace(temp, "queue.csv")
+    finally:
+        if temp and os.path.exists(temp):
+            os.unlink(temp)
 
 
-def one_pass():
+def queue_time(value):
+    return datetime.strptime((value or "").strip()[:16], "%Y-%m-%d %H:%M")
+
+
+def queue_asin(r):
+    return (r.get("asin") or "").strip().upper()
+
+
+def one_pass(*, now=None):
     rows = load()
-    now = datetime.now(ROME).replace(tzinfo=None)
+    now = now or datetime.now(ROME).replace(tzinfo=None)
     sent = 0
     changed = False
     last_sent = None
+    recent = set()
+    reserved = set()
     for r in rows:
+        status = (r.get("status") or "").strip().lower()
+        if status == "in-invio":
+            reserved.add(queue_asin(r))
+        if status != "sent":
+            continue
         try:
-            t = datetime.strptime((r.get("sent_at") or "").strip()[:16], "%Y-%m-%d %H:%M")
-            last_sent = t if not last_sent or t > last_sent else last_sent
+            t = queue_time(r.get("sent_at"))
         except ValueError:
-            pass
-    for r in rows:
+            continue
+        if t <= now:
+            last_sent = max(last_sent or t, t)
+            if now - t < timedelta(hours=24):
+                recent.add(queue_asin(r))
+    for r in sorted(rows, key=lambda x: ((x.get("send_at") or "").strip(), x.get("id") or "")):
         if (r.get("status") or "").strip().lower() != "pending":
             continue
         try:
-            when = datetime.strptime(r["send_at"].strip(), "%Y-%m-%d %H:%M")
+            when = queue_time(r.get("send_at"))
         except ValueError:
             r["status"] = "errore-data"; changed = True; continue
         if when > now:
             continue
         if now - when > timedelta(hours=GRACE_HOURS):
             r["status"] = "scaduto"; changed = True; continue
-        if len((r.get("asin") or "").strip()) != 10:
+        asin = queue_asin(r)
+        if not re.fullmatch(r"[A-Z0-9]{10}", asin):
             r["status"] = "errore-asin"; changed = True; continue
+        if asin in reserved or asin in recent:
+            r["status"] = "sospeso-ricevuta" if asin in reserved else "duplicato"
+            changed = True; continue
         if (r.get("price") or "").strip() and not price_info(r):
             r["status"] = "scaduto"; r["note"] = ((r.get("note") or "") + " prezzo scaduto").strip(); changed = True; continue
         if sent >= MAX_PER_PASS or (last_sent and now - last_sent < timedelta(minutes=MIN_GAP_MIN)):
             continue
+        # Prenotazione remota prima dell'invio; un conflitto Git blocca l'invio.
+        r["status"] = "in-invio"
+        save(rows)
+        commit_queue()
         try:
             res = send(r)
             r["status"] = "sent" if res.get("ok") else "errore-api"
-            r["sent_at"] = now.strftime("%Y-%m-%d %H:%M")
-            sent += 1
-            last_sent = now
-        except Exception as e:  # non stampare mai il token
-            r["status"] = "errore-rete"
-            print("errore invio", r["id"], type(e).__name__)
+            if res.get("ok"):
+                r["sent_at"] = now.strftime("%Y-%m-%d %H:%M")
+                sent += 1
+        except Exception as e:  # l'esito può essere ambiguo: non riprovare
+            r["note"] = ((r.get("note") or "") + " Esito Telegram da riconciliare.").strip()
+            print("errore invio", r.get("id", ""), type(e).__name__)
         changed = True
-        time.sleep(2)
+        break
     if changed:
         save(rows)
     return sent, changed
 
 
 def commit_queue():
-    git("config", "user.name", "offerte-bot")
-    git("config", "user.email", "bot@users.noreply.github.com")
-    git("add", "queue.csv")
+    for step in (("config", "user.name", "offerte-bot"),
+                 ("config", "user.email", "bot@users.noreply.github.com"),
+                 ("add", "queue.csv")):
+        if git(*step).returncode:
+            raise RuntimeError(f"Git: {step[0]} non riuscito; stato non sincronizzato.")
     if git("diff", "--cached", "--quiet").returncode == 0:
         return
-    git("commit", "-m", "coda aggiornata")
-    for _ in range(3):
-        if git("push").returncode == 0:
-            return
-        git("pull", "--rebase", "--autostash")
+    if git("commit", "-m", "coda aggiornata").returncode or git("push").returncode:
+        raise RuntimeError("Coda non sincronizzata; non ripetere l'invio senza riconciliare Telegram.")
 
 
 def main():
@@ -245,14 +277,22 @@ def main():
         minutes = int(sys.argv[2]) if len(sys.argv) > 2 else 58
         end = time.time() + minutes * 60
         while time.time() < end:
-            git("pull", "--rebase", "--autostash")
+            if git("pull", "--ff-only").returncode:
+                print("Coda non sincronizzata: salto il passaggio.", flush=True)
+                time.sleep(60)
+                continue
             sent, changed = one_pass()
             if changed:
                 commit_queue()
             print(datetime.now(ROME).strftime("%H:%M"), "inviati:", sent, flush=True)
             time.sleep(60)
         return 0
+    if git("pull", "--ff-only").returncode:
+        print("Coda non sincronizzata: passaggio annullato.")
+        return 1
     sent, changed = one_pass()
+    if changed:
+        commit_queue()
     print("inviati:", sent)
     return 0
 
