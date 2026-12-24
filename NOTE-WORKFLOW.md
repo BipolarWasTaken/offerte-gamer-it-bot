@@ -17,7 +17,7 @@ Sorgenti del sito. Il sito e' su Netlify (piano gratuito, deploy a mano con zip)
 5. Dopo ogni deploy aggiornare `site/` con il contenuto di `dist/` (altrimenti il prossimo build riparte dall'HTML vecchio) - vedi sotto.
 
 ## Regole
-- Un deploy costa ~15 crediti Netlify (24/12: 69 prima del deploy). Avvisare se < 30.
+- Un deploy costa ~10 crediti Netlify (24/12: 69 -> 59). Avvisare Alessandro se < 30.
 - Nei testi degli articoli niente prezzi ne' specifiche non verificate: rimandano a /offerte-di-oggi/.
 - Solo tag `offertegameri-21`. Mai copiare testi/tag di altri canali. Prezzi da altri canali = "segnalato".
 - Tema dicembre/Natale; dopo il 25/12 fine anno / Capodanno / Epifania. Mai Black Friday/Cyber Monday.
